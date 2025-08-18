@@ -1,0 +1,311 @@
+package com.example.demo.controller;
+
+import org.springframework.web.bind.annotation.*;
+
+import com.example.demo.entity.Student;
+import com.example.demo.services.StudentService;
+
+import java.util.List;
+import java.util.Optional;
+
+@RestController
+@RequestMapping("/students")
+@CrossOrigin(origins = "http://localhost:3000")
+public class StudentController {
+
+    private final StudentService service;
+
+    public StudentController(StudentService service) {
+        this.service = service;
+    }
+
+    @GetMapping
+    public List<Student> getAll() {
+        return service.getAllStudents();
+    }
+
+    @GetMapping("/{id}")
+    public Optional<Student> getById(@PathVariable Long id) {
+        return service.getStudentById(id);
+    }
+
+    @PostMapping("/add")
+    public Student add(@RequestBody Student student) {
+        return service.addStudent(student);
+    }
+
+    @PutMapping("/{id}")
+    public Student update(@PathVariable Long id, @RequestBody Student student) {
+        return service.updateStudent(id, student);
+    }
+
+    @DeleteMapping("/{id}")
+    public void delete(@PathVariable Long id) {
+        service.deleteStudent(id);
+    }
+}
+
+
+
+package com.example.demo.entity;
+
+public class Student {
+
+    private Long id;
+    private String name;
+    private String email;
+
+    public Student() {
+    }
+
+    public Student(Long id, String name, String email) {
+        this.id = id;
+        this.name = name;
+        this.email = email;
+    }
+
+    // Getters and setters
+    public Long getId() {
+        return id;
+    }
+
+    public void setId(Long id) {
+        this.id = id;
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public void setName(String name) {
+        this.name = name;
+    }
+
+    public String getEmail() {
+        return email;
+    }
+
+    public void setEmail(String email) {
+        this.email = email;
+    }
+}
+
+
+package com.example.demo.repository;
+
+import org.springframework.stereotype.Repository;
+
+import com.example.demo.entity.Student;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+
+@Repository
+public class StudentRepository {
+
+    private List<Student> students = new ArrayList<>();
+    private Long nextId = 1L;
+
+    public List<Student> findAll() {
+        return students;
+    }
+
+    public Optional<Student> findById(Long id) {
+        return students.stream().filter(s -> s.getId().equals(id)).findFirst();
+    }
+
+    public Student save(Student student) {
+        if (student.getId() == null) {
+            student.setId(nextId++);
+        } else {
+            // replace existing
+            deleteById(student.getId());
+        }
+        students.add(student);
+        return student;
+    }
+
+    public void deleteById(Long id) {
+        students.removeIf(s -> s.getId().equals(id));
+    }
+}
+
+
+package com.example.demo.services;
+
+import org.springframework.stereotype.Service;
+
+import com.example.demo.entity.Student;
+import com.example.demo.repository.StudentRepository;
+
+import java.util.List;
+import java.util.Optional;
+
+@Service
+public class StudentService {
+
+    private final StudentRepository repository;
+
+    public StudentService(StudentRepository repository) {
+        this.repository = repository;
+    }
+
+    public List<Student> getAllStudents() {
+        return repository.findAll();
+    }
+
+    public Optional<Student> getStudentById(Long id) {
+        return repository.findById(id);
+    }
+
+    public Student addStudent(Student student) {
+        return repository.save(student);
+    }
+
+    public Student updateStudent(Long id, Student student) {
+        student.setId(id);
+        return repository.save(student);
+    }
+
+    public void deleteStudent(Long id) {
+        repository.deleteById(id);
+    }
+}
+
+
+
+package com.example.demo;
+
+import org.springframework.boot.SpringApplication;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.boot.autoconfigure.jdbc.DataSourceAutoConfiguration;
+
+@SpringBootApplication(exclude = { DataSourceAutoConfiguration.class })
+public class DemoApplication {
+
+	public static void main(String[] args) {
+		SpringApplication.run(DemoApplication.class, args);
+	}
+
+}
+
+
+-----------------------------------------------------------------
+
+package com.example.portfolio.config;
+
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.web.SecurityFilterChain;
+
+@Configuration
+public class SecurityConfig {
+    @Bean
+    public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
+        http
+                .csrf().disable() // disable CSRF for Postman
+                .authorizeHttpRequests()
+                .anyRequest().permitAll(); // allow all requests without authentication
+
+        return http.build();
+    }
+}
+
+
+public interface UserRepository extends JpaRepository<User, Long> {
+
+}
+
+
+package com.example.portfolio.controller;
+
+import java.util.List;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Controller;
+import org.springframework.web.bind.annotation.CrossOrigin;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+import com.example.portfolio.entity.Subject;
+import com.example.portfolio.service.SubjectService;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.PathVariable;
+
+@Controller
+@RestController
+@RequestMapping("subject")
+@CrossOrigin(origins = "http://localhost:3000")
+public class SubjectController {
+
+    @Autowired
+    public SubjectService subjectService;
+
+    @GetMapping
+    public List<Subject> getalldata() {
+        return subjectService.Getdata();
+    }
+
+    @PostMapping("/add")
+    public Subject Adddata(@RequestBody Subject data) {
+        return subjectService.adddata(data);
+    }
+
+    @PutMapping("/{id}")
+    public Subject updatedata(@PathVariable Long id, @RequestBody Subject data) {
+
+        return subjectService.updaSubject(id, data);
+    }
+
+    @DeleteMapping("/{id}")
+    public void deletedata(@PathVariable Long id) {
+        subjectService.deletedata(id);
+    }
+
+}
+
+
+package com.example.portfolio.service;
+
+import java.util.List;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+import com.example.portfolio.entity.Subject;
+import com.example.portfolio.repository.SubjectRepository;
+
+@Service
+public class SubjectService {
+
+    @Autowired
+    public SubjectRepository subjectRepository;
+
+    public List<Subject> Getdata() {
+        return subjectRepository.findAll();
+    }
+
+    public Subject adddata(Subject data) {
+        return subjectRepository.save(data);
+    }
+
+    public Subject updaSubject(Long id, Subject data) {
+        Subject subject = subjectRepository.findById(id).orElse(null);
+        if (subject != null) {
+            subject.setSubject(data.getSubject());
+            return subjectRepository.save(subject);
+        }
+        return null;
+    }
+
+    public void deletedata(Long id) {
+        subjectRepository.deleteById(id);
+    }
+
+}
